@@ -1,0 +1,18 @@
+{
+  "id": "org.mattkland.webosyoutube",
+  "version": "0.1.0",
+  "vendor": "Mattkland",
+  "type": "web",
+  "main": "index.html",
+  "title": "Matts YouTube",
+  "appDescription": "A lightweight, fast YouTube player for old webOS TVs. Search, watch, and enjoy — no bloat.",
+  "icon": "icon.png",
+  "largeIcon": "icon-large.png",
+  "uiRevision": 2,
+  "requiredPermissions": [
+    "internetClient"
+  ],
+  "keywords": ["youtube", "video", "player", "streaming", "lightweight"],
+  "noDeprecatedStyles": true,
+  "dockMode": true
+}

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Matts YouTube</title>
+  <style>
+    /* ============ RESET & BASE ============ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #141414;
+      --bg3: #1e1e1e;
+      --accent: #e01a1a;
+      --accent2: #ff4444;
+      --text: #f0f0f0;
+      --text2: #a0a0a0;
+      --text3: #666;
+      --radius: 8px;
+    }
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============ LAYOUT ============ */
+    #app {
+      display: flex;
+      width: 100%; height: 100%;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 340px;
+      min-width: 340px;
+      background: var(--bg2);
+      border-right: 1px solid #222;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ============ HEADER ============ */
+    #header {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--bg2);
+      border-bottom: 1px solid #222;
+      gap: 16px;
+      height: 64px;
+      min-height: 64px;
+    }
+    #logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+      letter-spacing: -0.5px;
+    }
+    #logo span { color: var(--text); }
+    #search-wrap {
+      flex: 1;
+      max-width: 600px;
+      display: flex;
+      gap: 8px;
+    }
+    #search-input {
+      flex: 1;
+      padding: 10px 16px;
+      background: var(--bg3);
+      border: 2px solid #333;
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #search-input:focus {
+      border-color: var(--accent);
+    }
+    #search-input::placeholder { color: var(--text3); }
+    #btn-search {
+      padding: 10px 24px;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #btn-search:active { background: var(--accent2); }
+    #header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .hdr-btn {
+      padding: 8px 16px;
+      background: var(--bg3);
+      border: 1px solid #333;
+      border-radius: var(--radius);
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hdr-btn:active, .hdr-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ============ VIEWPORT ============ */
+    #viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============ PLAYER VIEW ============ */
+    #player-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    #player-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    #player-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    #now-playing {
+      display: none;
+      padding: 16px 20px;
+      background: var(--bg2);
+      border-top: 1px solid #222;
+    }
+    #now-playing.show { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    #np-title {
+      font-size: 18px;
+      font-weight: 700;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #np-channel {
+      font-size: 14px;
+      color: var(--text2);
+      white-space: nowrap;
+    }
+    #btn-back {
+      padding: 10px 20px;
+      background: var(--bg3);
+      border: 1px solid #333;
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #btn-back:active { background: var(--accent); border-color: var(--accent); }
+
+    /* ============ SIDEBAR (search results / trending) ============ */
+    #sidebar-header {
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #222;
+      background: var(--bg2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #sidebar-count {
+      font-size: 12px;
+      color: var(--text3);
+      font-weight: 400;
+    }
+    #results-list {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #results-list::-webkit-scrollbar { width: 4px; }
+    #results-list::-webkit-scrollbar-track { background: transparent; }
+    #results-list::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+    /* ============ VIDEO CARD ============ */
+    .vcard {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #1a1a1a;
+      transition: background 0.15s;
+    }
+    .vcard:active, .vcard.selected { background: var(--bg3); }
+    .vcard.selected { border-left: 3px solid var(--accent); }
+    .vcard-thumb {
+      width: 160px;
+      min-width: 160px;
+      height: 90px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #222;
+    }
+    .vcard-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .vcard-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .vcard-meta {
+      font-size: 12px;
+      color: var(--text2);
+    }
+    .vcard-meta .channel { color: var(--accent2); }
+
+    /* ============ LOADING / EMPTY STATES ============ */
+    .state-msg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 12px;
+      color: var(--text3);
+      font-size: 16px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid #333;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============ KEYBOARD FOCUS (TV remote) ============ */
+    .focusable {
+      outline: none;
+    }
+    .focusable:focus, .focusable.kb-focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .vcard:focus, .vcard.kb-focus {
+      background: var(--bg3);
+      border-left: 3px solid var(--accent);
+    }
+
+    /* ============ HIDDEN ============ */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="main">
+      <div id="header">
+        <div id="logo">Matts<span>YouTube</span></div>
+        <div id="search-wrap">
+          <input id="search-input" class="focusable" type="text" placeholder="Search YouTube..." autocomplete="off">
+          <button id="btn-search" class="focusable">Search</button>
+        </div>
+        <div id="header-actions">
+          <button id="btn-trending" class="hdr-btn focusable active">Trending</button>
+          <button id="btn-history" class="hdr-btn focusable">History</button>
+        </div>
+      </div>
+
+      <div id="viewport">
+        <!-- Player (hidden until a video is playing) -->
+        <div id="player-view" class="hidden">
+          <div id="player-container"></div>
+        </div>
+
+        <!-- Now playing bar -->
+        <div id="now-playing">
+          <button id="btn-back" class="focusable">← Back</button>
+          <span id="np-title"></span>
+          <span id="np-channel"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: search results / trending -->
+    <div id="sidebar">
+      <div id="sidebar-header">
+        <span id="sidebar-title">Trending</span>
+        <span id="sidebar-count"></span>
+      </div>
+      <div id="results-list">
+        <div class="state-msg" id="loading">
+          <div class="spinner"></div>
+          <span>Loading…</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
