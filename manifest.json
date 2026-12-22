@@ -7,8 +7,8 @@
   "sourceUrl": "https://github.com/Mattkland/webos-youtube",
   "rootRequired": false,
   "ipkUrl": "https://github.com/Mattkland/webos-youtube/releases/latest/download/org.mattkland.webosyoutube_0.1.0_all.ipk",
-  "ipkSize": 12254,
+  "ipkSize": 14831,
   "ipkHash": {
-    "sha256": "dac0f3bd214040fb7ba8b0341fff74e7dd6b6a59794b830056c6aea00871abf3"
+    "sha256": "10550ca03e419685e3b34d24571adb6e4c7c1aebf57e16254e6bf44565707bd1"
   }
 }
